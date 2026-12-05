@@ -1,20 +1,21 @@
 import * as jts from '../lib/index.js';
 import {Buffer} from 'node:buffer';
-import test from 'ava';
+import assert from 'node:assert/strict';
+import test from 'node:test';
 
-test('create', t => {
+test('create', () => {
   const g = new jts.Generator();
-  t.truthy(g);
+  assert(g);
 });
 
-test('generate', t => new Promise((resolve, _reject) => {
+test('generate', () => new Promise((resolve, _reject) => {
   const data = [];
   const g = new jts.Generator();
   g.on('data', d => data.push(d));
-  g.on('error', e => t.fail(e.message));
+  g.on('error', e => assert.fail(e.message));
   g.on('finish', () => {
-    t.deepEqual(data[0], Buffer.from('\x1e12\n'));
-    t.deepEqual(data[1], Buffer.from('\x1e{"foo":1,"bar":"two"}\n'));
+    assert.deepEqual(data[0], Buffer.from('\x1e12\n'));
+    assert.deepEqual(data[1], Buffer.from('\x1e{"foo":1,"bar":"two"}\n'));
     resolve();
   });
 
@@ -25,13 +26,13 @@ test('generate', t => new Promise((resolve, _reject) => {
   });
 }));
 
-test('error', t => new Promise((resolve, _reject) => {
+test('error', () => new Promise((resolve, _reject) => {
   const a = {};
   a.foo = a;
   const g = new jts.Generator();
-  g.on('data', _d => t.fail('not expecting data'));
+  g.on('data', _d => assert.fail('not expecting data'));
   g.on('error', e => {
-    t.not(e, null);
+    assert(e !== null);
     resolve();
   });
 

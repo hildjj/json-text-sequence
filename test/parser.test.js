@@ -1,25 +1,26 @@
 import * as jts from '../lib/index.js';
 import {Buffer} from 'node:buffer';
-import test from 'ava';
+import assert from 'node:assert/strict';
+import test from 'node:test';
 
-test('create', t => {
+test('create', () => {
   const p = new jts.Parser();
-  t.truthy(p);
+  assert(p);
 });
 
-test('parse', t => new Promise((resolve, reject) => {
+test('parse', () => new Promise((resolve, reject) => {
   const json = [];
 
   const p = new jts.Parser()
     .on('end', () => {
-      t.is(json[0], true);
-      t.is(json[1], 12);
-      t.is(json[2], 'foo');
+      assert.equal(json[0], true);
+      assert.equal(json[1], 12);
+      assert.equal(json[2], 'foo');
       resolve();
     })
     .on('error', reject)
-    .on('truncated', _d => t.fail('truncated'))
-    .on('invalid', _d => t.fail('invalid'))
+    .on('truncated', _d => assert.fail('truncated'))
+    .on('invalid', _d => assert.fail('invalid'))
     .on('data', j => json.push(j));
 
   p.write(Buffer.from(`${jts.RS}true\n`, 'utf8'));
@@ -27,13 +28,13 @@ test('parse', t => new Promise((resolve, reject) => {
   p.end(Buffer.from(`${jts.RS}"foo"\n`, 'utf8'));
 }));
 
-test('truncate', t => new Promise((resolve, reject) => {
+test('truncate', () => new Promise((resolve, reject) => {
   let json = null;
   let truncated = 0;
   const p = new jts.Parser()
     .on('end', () => {
-      t.is(json, null);
-      t.is(truncated, 2);
+      assert.equal(json, null);
+      assert.equal(truncated, 2);
       resolve();
     })
     .on('error', reject)
@@ -43,15 +44,15 @@ test('truncate', t => new Promise((resolve, reject) => {
   p.end(Buffer.from(`${jts.RS}12`, 'utf8'));
 }));
 
-test('invalid', t => new Promise((resolve, reject) => {
+test('invalid', () => new Promise((resolve, reject) => {
   let json = null;
   let truncated = false;
   let invalid = false;
   const p = new jts.Parser()
     .on('end', () => {
-      t.is(json, null);
-      t.falsy(truncated);
-      t.truthy(invalid);
+      assert.equal(json, null);
+      assert(!truncated);
+      assert(invalid);
       resolve();
     })
     .on('error', reject)
@@ -61,11 +62,11 @@ test('invalid', t => new Promise((resolve, reject) => {
   p.end(Buffer.from(`${jts.RS}\n`, 'utf8'));
 }));
 
-test('empty', t => new Promise((resolve, reject) => {
+test('empty', () => new Promise((resolve, reject) => {
   let success = true;
   const p = new jts.Parser()
     .on('end', () => {
-      t.truthy(success);
+      assert(success);
       resolve();
     })
     .on('error', e => {
